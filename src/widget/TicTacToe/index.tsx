@@ -66,7 +66,7 @@ function Square({
     <button
       type="button"
       className={style.square}
-      aria-label={`Square ${index + 1}`}
+      aria-label={`Square ${index + 1}, ${value ?? "empty"}`}
       onClick={onClick}
     >
       {value}

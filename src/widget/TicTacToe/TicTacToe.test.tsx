@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { TicTacToe } from ".";
 
-const square = (n: number) => screen.getByRole("button", { name: `Square ${n}` });
+const square = (n: number) =>
+  screen.getByRole("button", { name: new RegExp(`^Square ${n}\\b`) });
 
 function setup() {
   const user = userEvent.setup();
@@ -25,6 +26,14 @@ describe("TicTacToe", () => {
     await clickSquares(1);
     expect(square(1)).toHaveTextContent("X");
     expect(screen.getByRole("status")).toHaveTextContent("Next: O");
+  });
+
+  it("square names tell screen readers what each square holds", async () => {
+    const { clickSquares } = setup();
+    expect(square(1)).toHaveAccessibleName("Square 1, empty");
+    await clickSquares(1, 2);
+    expect(square(1)).toHaveAccessibleName("Square 1, X");
+    expect(square(2)).toHaveAccessibleName("Square 2, O");
   });
 
   it("clicking an occupied square does nothing", async () => {
