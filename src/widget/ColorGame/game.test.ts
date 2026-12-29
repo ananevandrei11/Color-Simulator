@@ -35,7 +35,8 @@ describe("generateOptions", () => {
     // Draws the target first, then the same colour twice.
     const random = sequence(pick(1), pick(2), pick(2), pick(3), pick(4), 0, 0, 0);
     const options = generateOptions("#000001", 4, random);
-    expect([...options].sort()).toEqual(["#000001", "#000002", "#000003", "#000004"]);
+    // Shuffle draws are all 0, so the target ends up last.
+    expect(options).toEqual(["#000002", "#000003", "#000004", "#000001"]);
   });
 });
 
@@ -58,15 +59,18 @@ describe("generateColors", () => {
 
 describe("reducer", () => {
   it("scores a correct answer", () => {
-    expect(answer(startState(ROUND), "#a1b2c3")).toMatchObject({
+    expect(answer({ ...startState(ROUND), score: 3 }, "#a1b2c3")).toMatchObject({
       phase: "correct",
-      score: 1,
+      score: 4,
       selectedColor: "#a1b2c3",
     });
   });
 
   it("keeps the score on a wrong answer", () => {
-    expect(answer(startState(ROUND), "#111111")).toMatchObject({ phase: "wrong", score: 0 });
+    expect(answer({ ...startState(ROUND), score: 3 }, "#111111")).toMatchObject({
+      phase: "wrong",
+      score: 3,
+    });
   });
 
   it("ignores a second answer", () => {
