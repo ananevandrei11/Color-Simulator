@@ -3,7 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import "./App.css";
 import { ColorGame } from "./widget/ColorGame";
-import { TicTakToe } from "./widget/TicTakToe";
+import { TicTacToe } from "./widget/TicTacToe";
 
 function App() {
   return (
@@ -11,7 +11,7 @@ function App() {
       <Link to="/color-game">Color Game</Link>
       <ColorGame />
       <br />
-      <TicTakToe />
+      <TicTacToe />
     </div>
   );
 }

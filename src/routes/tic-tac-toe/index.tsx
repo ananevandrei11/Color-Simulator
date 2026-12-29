@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TicTakToe } from "../../widget/TicTakToe";
+import { TicTacToe } from "../../widget/TicTacToe";
 
 export const Route = createFileRoute("/tic-tac-toe/")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  return <TicTakToe />;
+  return <TicTacToe />;
 }
