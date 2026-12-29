@@ -1,5 +1,7 @@
 import { useReducer } from "react";
 import clsx from "clsx";
+import { Button } from "../../shared/ui/Button";
+import { Card } from "../../shared/ui/Card";
 import {
   initialState,
   play,
@@ -36,7 +38,7 @@ export function TicTacToe() {
   const isOver = result !== null;
 
   return (
-    <section className="mx-auto mt-8 flex w-[calc(100%-2rem)] max-w-md flex-col items-center gap-6 rounded-3xl bg-slate-900/80 p-4 shadow-2xl ring-1 ring-white/10 sm:p-8">
+    <Card className="items-center">
       <h1 className="text-3xl font-bold tracking-tight text-white">
         Tic-Tac-Toe
       </h1>
@@ -59,19 +61,14 @@ export function TicTacToe() {
         {winLine && <WinStrike line={winLine} />}
       </div>
 
-      <button
-        type="button"
+      <Button
+        variant={isOver ? "primary" : "secondary"}
+        className="px-6 py-2.5"
         onClick={() => dispatch({ type: "reset" })}
-        className={clsx(
-          "rounded-xl px-6 py-2.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900",
-          isOver
-            ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20 hover:bg-sky-400"
-            : "text-slate-300 ring-1 ring-white/15 hover:bg-white/5 hover:text-white",
-        )}
       >
         {isOver ? "Play again" : "Reset"}
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }
 

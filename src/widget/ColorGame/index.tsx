@@ -1,5 +1,7 @@
 import { useReducer } from "react";
 import clsx from "clsx";
+import { Button } from "../../shared/ui/Button";
+import { Card } from "../../shared/ui/Card";
 import { generateColors, reducer, startState, statusOf } from "./game";
 
 export const ColorGame = () => {
@@ -8,7 +10,7 @@ export const ColorGame = () => {
   const status = statusOf(state);
 
   return (
-    <section className="mx-auto mt-8 flex w-[calc(100%-2rem)] max-w-md flex-col gap-6 rounded-3xl bg-slate-900/80 p-4 text-left shadow-2xl ring-1 ring-white/10 sm:p-8">
+    <Card className="text-left">
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight text-white">Color Game</h1>
         <p className="flex items-baseline gap-2 rounded-full bg-white/5 px-4 py-1.5 text-sm text-slate-400">
@@ -64,26 +66,21 @@ export const ColorGame = () => {
       </div>
 
       <div className="flex gap-3">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          className="px-5 py-3"
           onClick={() => dispatch({ type: "start", round: generateColors() })}
-          className="rounded-xl px-5 py-3 font-semibold text-slate-300 ring-1 ring-white/15 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
           Restart
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant={answered ? "primary" : "secondary"}
+          className="flex-1 px-5 py-3"
           onClick={() => dispatch({ type: "next", round: generateColors() })}
-          className={clsx(
-            "flex-1 rounded-xl px-5 py-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900",
-            answered
-              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20 hover:bg-sky-400"
-              : "text-slate-300 ring-1 ring-white/15 hover:bg-white/5 hover:text-white",
-          )}
         >
           {answered ? "Next color" : "Skip"}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   );
 };
