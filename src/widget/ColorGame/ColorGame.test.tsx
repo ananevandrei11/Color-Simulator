@@ -1,10 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { generateColors } from "../../utils";
+import { generateColors } from "./game";
 import { ColorGame } from ".";
 
-vi.mock("../../utils", () => ({ generateColors: vi.fn() }));
+vi.mock("./game", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./game")>()),
+  generateColors: vi.fn(),
+}));
 
 const ROUND_1 = { target: "#a1b2c3", options: ["#111111", "#a1b2c3", "#222222", "#333333"] };
 const ROUND_2 = { target: "#ff8800", options: ["#ff8800", "#444444", "#555555", "#666666"] };
