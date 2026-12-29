@@ -74,82 +74,103 @@ function reducer(state: State, action: Action): State {
   }
 }
 
+function statusOf(state: State): { text: string; tone: string } {
+  if (state.gameState === "correct") return { text: "Correct!", tone: "text-emerald-400" };
+  if (state.gameState === "wrong")
+    return {
+      text: `Not quite — it was ${state.targetColor?.toUpperCase()}`,
+      tone: "text-rose-400",
+    };
+  return { text: "Pick the hex code for this color", tone: "text-slate-400" };
+}
+
 export const ColorGame = () => {
   const [state, dispatch] = useReducer(reducer, initState, createStartState);
+  const answered = state.gameState !== "idle";
+  const status = statusOf(state);
 
   const handleOptionClick = (selectedColor: string) => {
     if (!state.targetColor) return;
-    dispatch({
-      type: "answer",
-      payload: {
-        selectedColor,
-      },
-    });
+    dispatch({ type: "answer", payload: { selectedColor } });
   };
 
   return (
-    <div className="color-game-container max-w-md mx-auto p-6 bg-white rounded-xl shadow-lg text-gray-800">
-      <h2 className="text-2xl font-bold text-center mb-6 ">Color Game</h2>
-
-      <div className="target-color-display mb-8">
-        <div
-          className="w-full h-32 rounded-lg shadow-md border-2 border-gray-300 transition-all duration-300"
-          style={{ backgroundColor: state.targetColor || "#ffffff" }}
-        />
-      </div>
-
-      <div className="options-grid grid grid-cols-2 gap-4 mb-6">
-        {state.options.map((color) => (
-          <button
-            key={color}
-            disabled={state.gameState !== "idle"}
-            onClick={() => handleOptionClick(color)}
-            className={clsx(
-              "option-button w-full py-4 px-2 rounded-lg shadow-md transition-all duration-200 transform hover:scale-105 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2",
-              {
-                "focus:ring-green-500 ring-2 ring-green-500":
-                  (state.selectedColor === color &&
-                    state.selectedColor === state.targetColor) ||
-                  (state.gameState !== "idle" && state.targetColor === color),
-                "focus:ring-red-500 ring-2 ring-red-500":
-                  state.selectedColor === color &&
-                  state.selectedColor !== state.targetColor,
-              },
-            )}
-          >
-            {color}
-          </button>
-        ))}
-      </div>
-
-      <div className="game-status text-center">
-        <p className="text-lg font-semibold text-gray-700">
-          Score: <span className="text-blue-600">{state.score}</span>
+    <section className="mx-auto mt-8 flex w-[calc(100%-2rem)] max-w-md flex-col gap-6 rounded-3xl bg-slate-900/80 p-4 text-left shadow-2xl ring-1 ring-white/10 sm:p-8">
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-bold tracking-tight text-white">Color Game</h1>
+        <p className="flex items-baseline gap-2 rounded-full bg-white/5 px-4 py-1.5 text-sm text-slate-400">
+          <span>Score</span>
+          <span data-testid="score" className="text-lg font-semibold tabular-nums text-white">
+            {state.score ?? 0}
+          </span>
         </p>
+      </header>
 
-        {state.gameState !== "idle" && (
-          <div
-            className={`mt-2 text-lg font-bold ${state.gameState === "correct" ? "text-green-600" : "text-red-600"}`}
-          >
-            {state.gameState === "correct" ? "Correct!" : "Try again!"}
-          </div>
-        )}
+      <div
+        role="img"
+        aria-label="Target color"
+        className="h-44 w-full rounded-2xl shadow-inner ring-1 ring-inset ring-white/15 transition-colors duration-500"
+        style={{ backgroundColor: state.targetColor ?? "transparent" }}
+      />
+
+      <p role="status" className={clsx("min-h-7 text-center text-lg font-semibold", status.tone)}>
+        {status.text}
+      </p>
+
+      <div role="group" aria-label="Options" className="grid grid-cols-2 gap-3">
+        {state.options.map((color) => {
+          const isTarget = color === state.targetColor;
+          const isPicked = color === state.selectedColor;
+          return (
+            <button
+              key={color}
+              type="button"
+              disabled={answered}
+              onClick={() => handleOptionClick(color)}
+              className={clsx(
+                "flex items-center justify-center gap-2 rounded-xl px-3 py-4 font-mono text-lg font-medium tracking-wider text-slate-100 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
+                !answered && "bg-slate-800 ring-1 ring-white/10 hover:bg-slate-700 hover:ring-white/25",
+                answered && isTarget && "bg-emerald-400/10 ring-2 ring-emerald-400",
+                answered && isPicked && !isTarget && "bg-rose-400/10 ring-2 ring-rose-400",
+                answered && !isTarget && !isPicked && "bg-slate-800 opacity-50 ring-1 ring-white/10",
+              )}
+            >
+              {answered && (
+                <span
+                  aria-hidden="true"
+                  className="size-5 shrink-0 rounded-md ring-1 ring-white/20"
+                  style={{ backgroundColor: color }}
+                />
+              )}
+              {color.toUpperCase()}
+              {answered && isTarget && <span className="sr-only"> — correct answer</span>}
+              {answered && isPicked && !isTarget && <span className="sr-only"> — your pick</span>}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex gap-2 mt-6">
+      <div className="flex gap-3">
         <button
-          onClick={() => dispatch({ type: "next" })}
-          className="w-full py-3 px-4 bg-amber-700 text-white font-medium rounded-lg shadow-md hover:bg-amber-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-        >
-          Next Game
-        </button>
-        <button
+          type="button"
           onClick={() => dispatch({ type: "start" })}
-          className="w-full py-3 px-4 bg-blue-500 text-white font-medium rounded-lg shadow-md hover:bg-blue-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="rounded-xl px-5 py-3 font-semibold text-slate-300 ring-1 ring-white/15 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
-          Restart Game
+          Restart
+        </button>
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "next" })}
+          className={clsx(
+            "flex-1 rounded-xl px-5 py-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900",
+            answered
+              ? "bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20 hover:bg-sky-400"
+              : "text-slate-300 ring-1 ring-white/15 hover:bg-white/5 hover:text-white",
+          )}
+        >
+          {answered ? "Next color" : "Skip"}
         </button>
       </div>
-    </div>
+    </section>
   );
 };
