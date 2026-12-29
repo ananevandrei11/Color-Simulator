@@ -1,10 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ColorGame } from "../../widget/ColorGame";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Old address: the Color Game lives at "/".
 export const Route = createFileRoute("/color-game/")({
-  component: RouteComponent,
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
 });
-
-function RouteComponent() {
-  return <ColorGame />;
-}
