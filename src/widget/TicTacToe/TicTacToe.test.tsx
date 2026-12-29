@@ -24,7 +24,7 @@ describe("TicTacToe", () => {
   it("clicking a square places X and switches to O", async () => {
     const { clickSquares } = setup();
     await clickSquares(1);
-    expect(square(1)).toHaveTextContent("X");
+    expect(square(1)).toHaveAccessibleName("Square 1, X");
     expect(screen.getByRole("status")).toHaveTextContent("Next: O");
   });
 
@@ -39,7 +39,7 @@ describe("TicTacToe", () => {
   it("clicking an occupied square does nothing", async () => {
     const { clickSquares } = setup();
     await clickSquares(1, 1);
-    expect(square(1)).toHaveTextContent("X");
+    expect(square(1)).toHaveAccessibleName("Square 1, X");
     expect(screen.getByRole("status")).toHaveTextContent("Next: O");
   });
 
@@ -48,7 +48,8 @@ describe("TicTacToe", () => {
     await clickSquares(1, 4, 2, 5, 3);
     expect(screen.getByRole("status")).toHaveTextContent("Winner: X");
     await clickSquares(9);
-    expect(square(9)).toBeEmptyDOMElement();
+    expect(square(9)).toHaveAccessibleName("Square 9, empty");
+    expect(screen.getByRole("status")).toHaveTextContent("Winner: X");
   });
 
   it("shows Draw", async () => {
@@ -67,7 +68,17 @@ describe("TicTacToe", () => {
     const { user, clickSquares } = setup();
     await clickSquares(1);
     await user.click(screen.getByRole("button", { name: "Reset" }));
-    for (let n = 1; n <= 9; n += 1) expect(square(n)).toBeEmptyDOMElement();
+    for (let n = 1; n <= 9; n += 1)
+      expect(square(n)).toHaveAccessibleName(`Square ${n}, empty`);
     expect(screen.getByRole("status")).toHaveTextContent("Next: X");
+  });
+
+  it('after the game ends the button reads "Play again" and starts a new game', async () => {
+    const { user, clickSquares } = setup();
+    await clickSquares(1, 4, 2, 5, 3);
+    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Play again" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Next: X");
+    expect(square(1)).toHaveAccessibleName("Square 1, empty");
   });
 });
