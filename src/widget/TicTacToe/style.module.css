@@ -1,25 +1,26 @@
-.game {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
+/* Stroke "draw-in" for marks and the winning line. Elements need pathLength="1". */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 260ms ease-out forwards;
 }
 
-.board * {
-  margin: 0;
-  padding: 0;
+.drawSlow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 420ms 120ms ease-out forwards;
 }
 
-.line {
-  display: flex;
-  height: 50px;
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.square {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  border: 1px solid;
-  width: 50px;
+@media (prefers-reduced-motion: reduce) {
+  .draw,
+  .drawSlow {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
