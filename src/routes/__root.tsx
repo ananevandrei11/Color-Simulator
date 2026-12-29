@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Link, Outlet, createRootRoute } from "@tanstack/react-router";
+import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { AppHeader } from "../widget/AppHeader";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -8,11 +9,10 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <React.Fragment>
-      <nav className="nav">
-        <Link to="/">Color Game</Link>
-        <Link to="/tic-tac-toe">Tic Tac Toe</Link>
-      </nav>
-      <Outlet />
+      <AppHeader />
+      <main>
+        <Outlet />
+      </main>
     </React.Fragment>
   );
 }

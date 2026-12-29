@@ -18,8 +18,3 @@
 button {
   cursor: pointer;
 }
-
-.nav {
-  display: flex;
-  gap: 16px;
-}
